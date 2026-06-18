@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="ru"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль: {{ student.full_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script></head><body class="bg-slate-50 min-h-screen font-sans antialiased text-slate-800">
+
+    <nav class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center sticky top-0 z-20">
+        <div class="flex items-center gap-4">
+            <a href="/admin" class="text-slate-400 hover:text-indigo-600 transition-colors flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <span class="font-medium text-sm">Назад в панель</span>
+            </a>
+        </div>
+        <div class="text-xl font-bold text-indigo-600 tracking-tight">EdTech Platform</div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-8">
+            <h1 class="text-3xl font-bold text-slate-900">Профиль: {{ student.full_name }}</h1>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm text-center flex flex-col justify-center">
+                    <p class="text-slate-500 text-sm font-medium">Сдано пробников</p>
+                    <p class="text-3xl font-bold text-indigo-600 mt-2">{{ student.mock_exams|length }} шт.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm text-center flex flex-col justify-center">
+                    <p class="text-slate-500 text-sm font-medium">Долгов по ДЗ</p>
+                    <p class="text-3xl font-bold text-red-500 mt-2">{{ hw_debts|length }}</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <h4 class="text-xs font-bold text-slate-700 uppercase mb-2">➕ Добавить пробник</h4>
+                    <form id="mockExamForm" class="space-y-2">
+                        <input type="text" id="mock_title" required class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200" placeholder="Название (н-р: Пробник №1 декабря)">
+                        <div class="flex gap-1.5">
+                            <input type="number" id="mock_score" required class="w-1/3 px-2 py-1.5 text-[11px] rounded-lg border border-slate-200" placeholder="Первичный">
+                            <input type="number" id="mock_max" value="31" required class="w-1/3 px-2 py-1.5 text-[11px] rounded-lg border border-slate-200" placeholder="Макс">
+                            <input type="text" id="mock_secondary" required class="w-1/3 px-2 py-1.5 text-[11px] rounded-lg border border-slate-200" placeholder="Втор / Оценка">
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white text-xs font-semibold py-2 rounded-lg hover:bg-indigo-700 transition-colors">Сохранить</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+                <h3 class="text-base font-bold text-slate-800 mb-3">📋 Результаты написанных пробников</h3>
+                <div class="space-y-2 max-h-40 overflow-y-auto pr-2">
+                    {% for exam in student.mock_exams %}
+                    <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-sm">
+                        <div>
+                            <span class="font-semibold text-slate-800 block">{{ exam.title }}</span>
+                            <span class="text-xs text-slate-400">{{ exam.date.strftime('%d.%m.%Y') }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500">Первичный: <strong class="text-slate-700">{{ exam.score }}/{{ exam.max_score }}</strong></span>
+                            <span class="font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-lg text-xs">Итог: {{ exam.secondary_score }}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-slate-400 text-center py-4">Пробники пока не добавлены. Заполните форму выше!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-slate-800">Аналитика успеваемости</h2>
+                    <button id="backToMainChart" class="hidden text-sm font-medium text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg transition-colors">← Все задания</button>
+                </div>
+                <div id="chartTitle" class="text-sm text-slate-500 mb-2 font-medium">Процент правильных ответов по темам (1-25). Нажмите на столбик для подтипов задач.</div>
+                <div id="analyticsChart" class="w-full h-72"></div>
+            </div>
+
+            <div class="pt-6">
+                <button onclick="deleteStudent({{ student.id }})" class="w-full bg-white border border-red-200 text-red-600 font-medium py-3 rounded-xl hover:bg-red-50 transition-all text-sm">Удалить ученика и всю его историю</button>
+            </div>
+        </div>
+
+        <div class="space-y-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sticky top-24">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-slate-800">Личный календарь</h2>
+                    <div class="flex items-center gap-2">
+                        <a href="/admin/students/{{ student.id }}?year={{ prev_y }}&month={{ prev_m }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">←</a>
+                        <span class="text-sm font-semibold text-slate-700 w-24 text-center">{{ month_name }} {{ year }}</span>
+                        <a href="/admin/students/{{ student.id }}?year={{ next_y }}&month={{ next_m }}" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">→</a>
+                    </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                    <div class="text-xs font-semibold text-slate-400">Пн</div><div class="text-xs font-semibold text-slate-400">Вт</div><div class="text-xs font-semibold text-slate-400">Ср</div><div class="text-xs font-semibold text-slate-400">Чт</div><div class="text-xs font-semibold text-slate-400">Пт</div><div class="text-xs font-semibold text-slate-400">Сб</div><div class="text-xs font-semibold text-slate-400">Вс</div>
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+                    {% for week in calendar %}
+                        {% for day in week %}
+                            {% if day.day == 0 %}<div class="p-2"></div>
+                            {% else %}
+                                {% if day.pay_status == 'all_paid' %}{% set bg_class = 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100 cursor-pointer' %}
+                                {% elif day.pay_status != 'no_lessons' %}{% set bg_class = 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100 cursor-pointer' %}
+                                {% else %}{% set bg_class = 'bg-slate-50 text-slate-600 border-transparent' %}{% endif %}
+
+                                {% if day.lessons %}
+                                    <a href="/lessons/{{ day.lessons[0].id }}" class="relative p-2 h-11 rounded-lg flex flex-col items-center justify-center text-sm font-medium border {{ bg_class }} transition-colors block">
+                                        <span>{{ day.day }}</span>
+                                        <div class="w-1.5 h-1.5 rounded-full mt-0.5 {% if day.lessons[0].is_paid %}bg-green-500{% else %}bg-red-500{% endif %}"></div>
+                                    </a>
+                                {% else %}
+                                    <div class="relative p-2 h-11 rounded-lg flex items-center justify-center text-sm font-medium border {{ bg_class }}">{{ day.day }}</div>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('mockExamForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                title: document.getElementById('mock_title').value,
+                score: parseInt(document.getElementById('mock_score').value),
+                max_score: parseInt(document.getElementById('mock_max').value),
+                secondary_score: document.getElementById('mock_secondary').value
+            };
+            const res = await fetch(`/api/students/{{ student.id }}/mock-exams`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            if(res.ok) window.location.reload();
+        });
+
+        async function deleteStudent(id) {
+            if(confirm("Вы уверены, что хотите удалить этого ученика и всю его историю? Это действие необратимо!")) {
+                const res = await fetch(`/api/students/${id}`, { method: 'DELETE' });
+                if(res.ok) window.location.href = '/admin';
+            }
+        }
+
+        const mainData = [85, 90, 75, 60, 40, 95, 80, 70, 50, 65, 85, 90, 75, 60, 40, 95, 80, 70, 50, 65, 30, 20, 15, 10, 5];
+        const categories = Array.from({length: 25}, (_, i) => `№${i + 1}`);
+        const subTaskData = { name: "Детализация Задания №1", data: [90, 60, 40, 100], categories: ["Печки", "Шины", "Листы бумаги", "Планы участков"] };
+
+        const options = {
+            series: [{ name: 'Успешность (%)', data: mainData }],
+            chart: { type: 'bar', height: 300, toolbar: { show: false }, events: { dataPointSelection: function(e, c, config) { renderDrillDown(config.dataPointIndex); } } },
+            plotOptions: { bar: { borderRadius: 4, columnWidth: '60%' } },
+            dataLabels: { enabled: false },
+            xaxis: { categories: categories },
+            yaxis: { max: 100 },
+            colors: ['#4f46e5']
+        };
+
+        let chart = new ApexCharts(document.querySelector("#analyticsChart"), options);
+        chart.render();
+
+        const btnBack = document.getElementById('backToMainChart');
+        const title = document.getElementById('chartTitle');
+
+        function renderDrillDown(index) {
+            title.innerText = `Детализация: Задание №${index + 1} (Подтипы задач)`;
+            chart.updateOptions({ xaxis: { categories: subTaskData.categories }, colors: ['#0ea5e9'] });
+            chart.updateSeries([{ name: 'Успешность (%)', data: subTaskData.data }]);
+            btnBack.classList.remove('hidden');
+        }
+
+        btnBack.addEventListener('click', () => {
+            title.innerText = "Процент успешного решения по номерам заданий (1-25). Нажмите на столбик для детализации.";
+            chart.updateOptions({ xaxis: { categories: categories }, colors: ['#4f46e5'] });
+            chart.updateSeries([{ name: 'Успешность (%)', data: mainData }]);
+            btnBack.classList.add('hidden');
+        });
+    </script></body></html>

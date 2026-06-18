@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход | EdTech Platform</title>
+    <!-- Подключаем Tailwind CSS через CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center font-sans antialiased text-slate-800">
+
+    <!-- Карточка авторизации -->
+    <div class="bg-white p-8 sm:p-10 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] w-full max-w-md transform transition-all">
+        
+        <!-- Заголовок -->
+        <div class="text-center mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Добро пожаловать</h2>
+            <p class="text-sm text-slate-500">Войдите в свой аккаунт для продолжения</p>
+        </div>
+        
+        <!-- Форма -->
+        <form id="loginForm" class="space-y-5">
+            <!-- Поле Email -->
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+                <input type="email" id="email" name="email" required 
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-300 ease-in-out"
+                    placeholder="student@example.com">
+            </div>
+            
+            <!-- Поле Пароль -->
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">Пароль</label>
+                <input type="password" id="password" name="password" required 
+                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-300 ease-in-out"
+                    placeholder="••••••••">
+            </div>
+            
+            <!-- Блоки для вывода сообщений об ошибке или успехе -->
+            <div id="error-message" class="text-red-500 text-sm hidden text-center font-medium bg-red-50 py-2 rounded-lg"></div>
+            <div id="success-message" class="text-green-600 text-sm hidden text-center font-medium bg-green-50 py-2 rounded-lg"></div>
+
+            <!-- Кнопка -->
+            <button type="submit" id="submitBtn"
+                class="w-full mt-2 bg-indigo-600 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 hover:bg-indigo-700 hover:shadow-indigo-700/40 active:scale-[0.98] transition-all duration-300 ease-in-out flex justify-center items-center">
+                <span>Войти</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- JavaScript для плавной отправки данных без перезагрузки страницы -->
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); // Запрещаем браузеру перезагружать страницу
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('submitBtn');
+            const errorDiv = document.getElementById('error-message');
+            const successDiv = document.getElementById('success-message');
+
+            // Визуальный эффект загрузки на кнопке
+            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Загрузка...`;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            errorDiv.classList.add('hidden');
+            successDiv.classList.add('hidden');
+
+            try {
+                // Отправляем POST-запрос на наш бэкенд FastAPI
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, password: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Если бэкенд ответил успехом
+                    successDiv.textContent = data.message;
+                    successDiv.classList.remove('hidden');
+                    
+                    // Делаем небольшую паузу для красоты и перенаправляем
+                    setTimeout(() => {
+                        if (data.role === 'admin') {
+                            window.location.href = '/admin';
+                        } else {
+                            window.location.href = '/student'; // Идеально чистый URL!
+                        }
+                    }, 800);
+                } else {
+                    // Если бэкенд вернул ошибку (например, неверный пароль)
+                    errorDiv.textContent = data.detail || 'Ошибка авторизации';
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Ошибка соединения с сервером';
+                errorDiv.classList.remove('hidden');
+            } finally {
+                // Возвращаем кнопку в исходное состояние
+                btn.innerHTML = `<span>Войти</span>`;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+            }
+        });
+    </script>
+</body>
+</html>

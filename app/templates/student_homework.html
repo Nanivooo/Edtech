@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Домашние задания | EdTech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans antialiased text-slate-800">
+    {% include "partials/student_nav.html" %}
+    <main class="max-w-5xl mx-auto px-6 py-10">
+        <h1 class="text-3xl font-bold text-slate-900 mb-8">Домашние задания</h1>
+        <div class="space-y-4">
+            {% for lesson in lessons %}
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex justify-between items-start gap-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900">{{ lesson.topic }}</h3>
+                        {% if lesson.homework_deadline %}
+                        <p class="text-sm text-slate-500 mt-1">Дедлайн: {{ lesson.homework_deadline.strftime('%d.%m.%Y %H:%M') }}</p>
+                        {% endif %}
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full
+                        {% if lesson.homework_status == 'reviewed' %}bg-green-100 text-green-700
+                        {% elif lesson.homework_status == 'submitted' %}bg-amber-100 text-amber-700
+                        {% else %}bg-slate-100 text-slate-600{% endif %}">
+                        {% if lesson.homework_status == 'reviewed' %}Проверено
+                        {% elif lesson.homework_status == 'submitted' %}Сдано
+                        {% else %}Не сдано{% endif %}
+                    </span>
+                </div>
+                <a href="/lessons/{{ lesson.id }}" class="inline-block mt-4 text-indigo-600 text-sm font-medium hover:text-indigo-800">Открыть урок →</a>
+            </div>
+            {% else %}
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-400">
+                Домашних заданий пока нет
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

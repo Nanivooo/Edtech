@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оплаты | EdTech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans antialiased text-slate-800">
+    {% include "partials/student_nav.html" %}
+    <main class="max-w-5xl mx-auto px-6 py-10">
+        <h1 class="text-3xl font-bold text-slate-900 mb-8">История оплат</h1>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr>
+                        <th class="text-left px-5 py-3 font-semibold text-slate-600">Дата</th>
+                        <th class="text-left px-5 py-3 font-semibold text-slate-600">Сумма</th>
+                        <th class="text-left px-5 py-3 font-semibold text-slate-600">Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr class="border-b border-slate-100">
+                        <td class="px-5 py-4">{{ (p.payment_date or p.created_at).strftime('%d.%m.%Y') }}</td>
+                        <td class="px-5 py-4 font-medium">{{ p.amount }} ₽</td>
+                        <td class="px-5 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                {% if p.status == 'paid' %}bg-green-100 text-green-700
+                                {% elif p.status == 'debt' %}bg-red-100 text-red-700
+                                {% else %}bg-amber-100 text-amber-700{% endif %}">
+                                {% if p.status == 'paid' %}Оплачено
+                                {% elif p.status == 'debt' %}Долг
+                                {% else %}Ожидает{% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="px-5 py-12 text-center text-slate-400">Платежей пока нет</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
